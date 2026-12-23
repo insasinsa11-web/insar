@@ -88,7 +88,7 @@ def main():
 
     import numpy as np, soundfile as sf, torch
     from qwen_tts import Qwen3TTSModel
-    from whisperize import whisperize
+    from whisperize import voiced_share, whisperize
     gpu = torch.cuda.is_available()
     t = time.time()
     model = Qwen3TTSModel.from_pretrained(str(MODELS / f"qwen3-tts-{a.model}"), device_map="cuda:0" if gpu else "cpu",
@@ -103,7 +103,8 @@ def main():
     for st, c in script:
         wavs, sr = model.generate_voice_clone(text=c, language=a.language, voice_clone_prompt=prompts[st])
         wav = wavs[0]
-        if st == "whisper":  # сама модель на шёпоте срывается на обычный голос
+        if st == "whisper" and voiced_share(wav, sr) > 0.25:  # модель сорвалась на обычный голос
+            print("шёпот не удался, исправляю обработкой:", c)
             import librosa
             ref, _ = librosa.load(str(style_dir(a.voice, st) / "ref.wav"), sr=sr)
             wav = whisperize(wav, sr, ref)

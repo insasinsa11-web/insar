@@ -3,6 +3,17 @@ import numpy as np
 import pyworld as pw
 
 
+def voiced_share(x, sr):
+    """Доля речи, где звучат связки: у шёпота около 0, у обычного голоса больше 0,7."""
+    import librosa
+    y = librosa.resample(np.asarray(x, dtype=np.float32), orig_sr=sr, target_sr=16000)
+    _, voiced, _ = librosa.pyin(y, fmin=60, fmax=500, sr=16000)
+    rms = librosa.feature.rms(y=y)[0]
+    n = min(len(rms), len(voiced))
+    active = rms[:n] > rms.max() * 0.08
+    return (voiced[:n] & active).sum() / max(1, active.sum())
+
+
 def _envelope(x, sr):
     x = x.astype(np.float64)
     f0, t = pw.harvest(x, sr)
