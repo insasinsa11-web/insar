@@ -1,10 +1,11 @@
 # Озвучка собственным голосом
 
+Папка `voice/` это готовый навык для Claude: вся инструкция в [SKILL.md](SKILL.md).
+
 ```bash
-voice/setup.sh                                   # установка (--studio: ещё и VoiceStudio)
-PY=/home/user/voice/.venv/bin/python
-$PY voice/speak.py --enroll --ref запись.m4a     # один раз: зарегистрировать голос
-$PY voice/speak.py --file script.txt -o out.wav  # озвучить
+uv run --no-project --python 3.11 voice/install.py          # установка на свой компьютер
+voice/setup.sh                                              # установка в облачной среде Claude
+~/.ozvuchka/.venv/bin/python voice/speak.py --file script.txt -o out.wav
 ```
 
 Берутся первые 15 секунд записи; другой отрезок задают `--start` и `--seconds`.
@@ -18,7 +19,7 @@ $PY voice/speak.py --file script.txt -o out.wav  # озвучить
 > [шёпот] Тихо, сейчас покажу секрет. [эмоция] Смотрите! [обычный] А теперь по порядку.
 
 Образцы нужны по 10–15 секунд: с шёпотом на 3 секунды модель срывается на обычный голос.
-Такие фразы скрипт находит сам и исправляет обработкой (`whisperize.py`).
+Срывы скрипт находит сам: делает 2 дубля, а если не вышло, исправляет обработкой (`whisperize.py`).
 
 Папка `voice/my_voice/` с образцом голоса исключена из git.
 

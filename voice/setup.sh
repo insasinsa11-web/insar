@@ -17,7 +17,7 @@ done
 for p in "${pids[@]}"; do wait "$p"; done
 
 [ -x "$ROOT/.venv/bin/python" ] || uv venv -q --python 3.11 "$ROOT/.venv"
-uv pip install -q --python "$ROOT/.venv/bin/python" "$TMP"/torch-*.whl "$TMP"/torchaudio-*.whl qwen-tts==0.1.1 faster-whisper pyworld 'setuptools<80'
+uv pip install -q --python "$ROOT/.venv/bin/python" "$TMP"/torch-*.whl "$TMP"/torchaudio-*.whl qwen-tts==0.1.1 faster-whisper
 
 VOICE_ROOT="$ROOT" "$ROOT/.venv/bin/python" - <<'P'
 import os
@@ -34,4 +34,5 @@ if [ "${1:-}" = "--studio" ]; then
     --no-install-package torch --no-install-package torchaudio --no-install-package torchvision
   uv pip install -q --python .venv/bin/python --no-deps "$TMP"/*.whl
 fi
+[ -e "$HOME/.ozvuchka" ] || ln -s "$ROOT" "$HOME/.ozvuchka"
 echo "Готово: $ROOT"
