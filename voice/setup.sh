@@ -17,7 +17,7 @@ done
 for p in "${pids[@]}"; do wait "$p"; done
 
 [ -x "$ROOT/.venv/bin/python" ] || uv venv -q --python 3.11 "$ROOT/.venv"
-uv pip install -q --python "$ROOT/.venv/bin/python" "$TMP"/torch-*.whl "$TMP"/torchaudio-*.whl qwen-tts==0.1.1 faster-whisper
+uv pip install -q --python "$ROOT/.venv/bin/python" "$TMP"/torch-*.whl "$TMP"/torchaudio-*.whl qwen-tts==0.1.1 faster-whisper pyworld 'setuptools<80'
 
 VOICE_ROOT="$ROOT" "$ROOT/.venv/bin/python" - <<'P'
 import os
