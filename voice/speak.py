@@ -13,15 +13,20 @@ MODELS = Path(os.environ.get("VOICE_MODELS", "/home/user/voice/models"))
 MINE = HERE / "my_voice"
 
 
-def enroll(src, text, out, start, seconds):
-    """Готовит образец: моно 24 кГц, вырезка, плюс точная расшифровка."""
+# Паузы длиннее 0,45 с сокращаются (модель копирует ритм образца), громкость выравнивается.
+CLEAN = ("silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.1:"
+         "stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB,loudnorm=I=-20:TP=-2")
+
+
+def enroll(src, text, out, start, seconds, lang):
+    """Готовит образец: моно 24 кГц, вырезка, чистка пауз, плюс точная расшифровка."""
     out.mkdir(parents=True, exist_ok=True)
     wav = out / "ref.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-t", str(seconds), "-i", str(src),
-                    "-vn", "-ac", "1", "-ar", "24000", str(wav)], check=True)
+                    "-vn", "-af", CLEAN, "-ac", "1", "-ar", "24000", str(wav)], check=True)
     if not text:
         from faster_whisper import WhisperModel
-        segs, _ = WhisperModel(str(MODELS / "whisper-small"), compute_type="int8").transcribe(str(wav))
+        segs, _ = WhisperModel(str(MODELS / "whisper-small"), compute_type="int8").transcribe(str(wav), language=lang)
         text = " ".join(s.text.strip() for s in segs)
     (out / "ref.json").write_text(json.dumps({"text": text}, ensure_ascii=False, indent=1))
     print("Расшифровка образца (проверьте, она влияет на качество):", text)
@@ -44,6 +49,7 @@ def chunks(text, limit=280):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--ref"); a.add_argument("--ref-text"); a.add_argument("--enroll", action="store_true")
+    a.add_argument("--ref-lang", default="ru", help="язык образца: ru, en, …")
     a.add_argument("--start", type=float, default=0); a.add_argument("--seconds", type=float, default=15)
     a.add_argument("--voice", type=Path, default=MINE)
     a.add_argument("--text"); a.add_argument("--file"); a.add_argument("-o", "--out", default="out.wav")
@@ -52,7 +58,7 @@ def main():
     if a.enroll:
         if not a.ref:
             sys.exit("Нужен --ref с записью голоса")
-        enroll(a.ref, a.ref_text, a.voice, a.start, a.seconds)
+        enroll(a.ref, a.ref_text, a.voice, a.start, a.seconds, a.ref_lang)
     text = Path(a.file).read_text() if a.file else a.text
     if not text:
         return
